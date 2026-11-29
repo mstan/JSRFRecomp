@@ -253,7 +253,7 @@ const struct PilotTitleMod *pilot_title_mod_open(const struct PilotTitleModHost 
     cutscene_configure();
     static struct PilotTitleMod result;
     if(!path || !*path) {
-        result=(struct PilotTitleMod){PILOT_TITLE_MOD_ABI,NULL,draw,present,title_function};
+        result=(struct PilotTitleMod){PILOT_TITLE_MOD_ABI,NULL,host->visual_mods?draw:NULL,host->visual_mods?present:NULL,title_function};
         return &result;
     }
     FILE *file=fopen(path,"rb");
@@ -266,7 +266,7 @@ const struct PilotTitleMod *pilot_title_mod_open(const struct PilotTitleModHost 
     frame_mode=plan.options.frame_mode;
     if(frame_mode && (!host->frame_scope || frame_mode!=PILOT_FRAMES_INTERPOLATED))
         fail("JSRF actual faster simulation is not qualified");
-    if(!host->visual_mods || !host->visual_mods(&plan.options))
+    if(plan.operations && (!host->visual_mods || !host->visual_mods(&plan.options)))
         fail("visual options are unsupported by this build");
     numerator=plan.options.aspect_numerator;denominator=plan.options.aspect_denominator;adaptive=plan.adaptive;
     if(wide && !host->presentation(numerator,denominator,720))fail("unsupported JSRF initial presentation");
@@ -279,6 +279,7 @@ const struct PilotTitleMod *pilot_title_mod_open(const struct PilotTitleModHost 
         if(!trace_trigger || !*trace_trigger)fail("JSRF mod trace requires an explicit arm file");
         trace=fopen(path_trace,"wb");if(!trace)fail("JSRF mod trace cannot be opened");
     }
-    result=(struct PilotTitleMod){PILOT_TITLE_MOD_ABI,(wide||trace)?transform:NULL,draw,present,title_function};
+    result=(struct PilotTitleMod){PILOT_TITLE_MOD_ABI,(wide||trace)?transform:NULL,
+        host->visual_mods?draw:NULL,host->visual_mods?present:NULL,title_function};
     return &result;
 }

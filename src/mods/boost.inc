@@ -27,7 +27,7 @@ static int title_function(struct PilotTitleModCall *call)
     }
     seamless_step(call);
     challenge_result(call);
-    if(call->id==1 && (call->caller==JSRF_VA(0xa299f) || call->caller==JSRF_VA(0xa30fc))) {
+    if(api->radial_blur && call->id==1 && (call->caller==JSRF_VA(0xa299f) || call->caller==JSRF_VA(0xa30fc))) {
         if(call->caller==JSRF_VA(0xa299f) && call->gpr[0])boost_pending=1;
         call->gpr[0]=0;
     }
