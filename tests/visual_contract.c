@@ -54,6 +54,19 @@ int main(int argc,char **argv)
     env("XLLE_PILOT_TITLE_MOD_SEAMLESS_LOADING","0");
     struct PilotTitleModHost host={PILOT_TITLE_MOD_ABI,SHA,read_data,write_data,
         presentation,client_size,frame_shape,visuals,set_scope};
+    if(!strcmp(argv[2],"memory-host")) {
+        host.presentation=NULL;host.client_size=NULL;host.frame_shape=NULL;
+        host.visual_mods=NULL;host.frame_scope=NULL;
+        FILE *out=fopen(argv[1],"wb");CHECK(out);
+        fprintf(out,"xlle-mod-plan 2\nidentity %s\nend\n",SHA);CHECK(!fclose(out));
+        env("XLLE_PILOT_MOD_PLAN",argv[1]);
+        const struct PilotTitleMod *mod=pilot_title_mod_open(&host);
+        CHECK(mod && mod->function && !mod->transform && !mod->draw && !mod->present);
+        struct PilotTitleModCall call={0};call.id=1;call.phase=1;
+        call.caller=JSRF_VA(0xa299f);call.gpr[0]=1;
+        CHECK(!mod->function(&call) && call.gpr[0]==1);
+        CHECK(!reads && !writes);return 0;
+    }
     if(!strcmp(argv[2],"cutscene") || !strcmp(argv[2],"cutscene-off")) {
         unsigned enabled=!strcmp(argv[2],"cutscene");
         env("XLLE_PILOT_TITLE_MOD_HOLD_SKIP_CUTSCENES",enabled?"1":"0");
