@@ -8,28 +8,34 @@ JSRF is an early beta and has not been exhaustively playtested or tested end to 
 - Area or mission, selected mods, steps to reproduce, expected behavior and actual behavior.
 - A screenshot or short recording when useful, plus the diagnostic report below.
 
-## If the game crashes
+## Create one diagnostic ZIP
 
-In the Windows crash report dialog, select **Copy diagnostic ZIP** or
-**Open report folder**, then attach that ZIP to the issue.
+Open **Create Diagnostic ZIP.cmd** in the extracted game folder, then attach
+the selected ZIP to your report. This also works after a freeze or forced close;
+you do not need to restart the game or find individual files.
+
+If a crash report window appears, its **Copy diagnostic ZIP** button creates
+the same bundle.
 
 The shareable ZIP is saved under **`data/diagnostics/crash-reports/`**. It
-contains selected diagnostic logs, build information, your description and
-validated controller inputs where available. The export excludes native saves,
-console signing secrets and raw private logs.
+contains diagnostic logs, build and mod settings, recorded controller inputs
+and starting save data where available. Console signing secrets, original
+game files and raw private logs are excluded. An interrupted recording keeps
+its valid input records and reports any incomplete tail.
 
 ## If the problem does not crash
 
-Close the game normally and attach the latest session's **`report.json`** from
-**`data/diagnostics/<session>/`**. Include the reproduction steps and a screenshot
-or recording. Keep the local private session in case further investigation is needed.
+Use the same diagnostic ZIP action. Include the reproduction steps and a
+screenshot or recording when useful. **Crash and input logs** is enabled by
+default on the launcher's Mods page; an explicit saved off choice is retained.
 
-On Linux, find `data/diagnostics` under the external application-data directory
-described in the [save and configuration guide](PLAYING.md#saves-settings-and-updates).
+On Linux, run the AppImage with `--export-diagnostics` to create the same ZIP
+and open its folder. Diagnostics are kept in the external application-data
+directory described in the [save and configuration guide](PLAYING.md#saves-settings-and-updates).
 
 ## What not to upload
 
 Do not upload **`PRIVATE-DO-NOT-SHARE`**, the complete `data` folder, original
 game files, console keys or EEPROMs. The private directory may contain original
 saves, console identity/signing material and raw logs. Use the crash dialog's
-shareable export rather than zipping the complete diagnostic session yourself.
+diagnostic ZIP action rather than zipping the complete diagnostic session yourself.

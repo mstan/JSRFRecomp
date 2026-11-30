@@ -96,6 +96,13 @@
           "sha256": "a89c7d65c0a0cda09d72a9093bc2e32f0fb510a65b02ba28d28f3fe9d36562b4"
         }
       ]
+    },
+    {
+      "start": 1098368,
+      "original_end": 1099098,
+      "end": 1099104,
+      "sha256": "f6b754f01422dffb95c1ae40abef467e80149c307b3943034553c3c92dfffba1",
+      "reason": "Complete the original battle actor constructor epilogue so its stack and caller registers are restored before returning."
     }
   ]
 }
