@@ -72,25 +72,22 @@ drive_owner = "HOST"
 
 [generation]
 profile = "config/revisions/ntsc-u/profile.json"
+poll_waits = "config/revisions/ntsc-u/poll-waits.json"
 bindings = ["cache", "input", "d3d", "audio", "title"]
 unit_max_functions = 64
 unit_max_bytes = 524288
 
 [build]
 PILOT_SESSION_PAGE_OWNER = false
-PILOT_INPUT_REPLAY_OWNER = false
 PILOT_NATIVE_IPO = true
 PILOT_NATIVE_OPTIMIZATION = "OPTIMIZED"
 PILOT_MEDIA = "HOST"
 PILOT_CACHE = "NATIVE"
-PILOT_CPU_PROBE = "ORIGINAL"
 PILOT_RENDERER = "D3D11"
 PILOT_D3D_DONOR = "PHOBOS"
 PILOT_AUDIO = "NATIVE"
 PILOT_AUDIO_BACKEND = "XAUDIO2_DSP"
 PILOT_AUDIO_DORMANT_OWNER = false
-PILOT_DSP_GRAPH_OWNER = false
-PILOT_DSP_DMA = false
 PILOT_CALENDAR = "HLE"
 PILOT_IO_DEVICE = "OFF"
 PILOT_USB = "OFF"
@@ -102,9 +99,6 @@ PILOT_SCHEDULING = "NATIVE"
 
 [runtime]
 XLLE_PILOT_SESSION_PAGE_OWNER = "0"
-XLLE_PILOT_INPUT_REPLAY_OWNER = "0"
-XLLE_PILOT_DSP_GRAPH_OWNER = "0"
-XLLE_PILOT_DSP_DMA = "0"
 # Qualified R03 package; other titles retain the byte fallback.
 XLLE_PILOT_RESOURCE_MIRROR_OWNER = "0"
 XLLE_PILOT_GUEST_SCHEDULER = "1"

@@ -1,0 +1,86 @@
+{
+  "version": 2,
+  "xbe_sha256": "f4441696fdd007c31a712815cdde967836fbc3ab97fcb2f58e1db56974644219",
+  "loops": [],
+  "fallbacks": [
+    {
+      "function": "0x000273C0",
+      "start": "0x27686",
+      "end": "0x2768a",
+      "sha256": "5d19f3c9c0e4d94dd0b9339b725bfe0d7a45ca6fa18159ba7477d835360c0ed8"
+    },
+    {
+      "function": "0x00191230",
+      "start": "0x191250",
+      "end": "0x19125c",
+      "sha256": "b8ba16768a514f36afb5b4bc186d5d3d66de722945acf63f7137dc3da793196a"
+    },
+    {
+      "function": "0x00191260",
+      "start": "0x1912a0",
+      "end": "0x1912ac",
+      "sha256": "b8ba16768a514f36afb5b4bc186d5d3d66de722945acf63f7137dc3da793196a"
+    },
+    {
+      "function": "0x001942C0",
+      "start": "0x1943f0",
+      "end": "0x1943f9",
+      "sha256": "a454180e23f5d771b811f4efabcfbd08857ebe29bbdfd8e34a00fedcd16cfdbc"
+    },
+    {
+      "function": "0x00194A32",
+      "start": "0x194a95",
+      "end": "0x194a9a",
+      "sha256": "3d069ca7653f9e9d94310d11e14eb5b0d6f8e4cc8c6b2fbe45709aae0f69662c"
+    },
+    {
+      "function": "0x00194EAF",
+      "start": "0x194f40",
+      "end": "0x194f45",
+      "sha256": "3d069ca7653f9e9d94310d11e14eb5b0d6f8e4cc8c6b2fbe45709aae0f69662c"
+    },
+    {
+      "function": "0x001A1729",
+      "start": "0x1a1890",
+      "end": "0x1a1895",
+      "sha256": "34bbec002f261eea780e7c9a7d89cd5ff0d89efcbf326a31bffd730bc841bd23"
+    },
+    {
+      "function": "0x001A18C5",
+      "start": "0x1a18f3",
+      "end": "0x1a18f9",
+      "sha256": "1ad056ed1d03c193b9ca43a2b79b4f36167856a34a291e17ebbd016decd96343"
+    },
+    {
+      "function": "0x001A304E",
+      "start": "0x1a3054",
+      "end": "0x1a305c",
+      "sha256": "748fae8daa3d36c9a1e842a65a19727b6275179c1fad0e8d027dec4d2006689c"
+    },
+    {
+      "function": "0x001A41D2",
+      "start": "0x1a42ad",
+      "end": "0x1a42b5",
+      "sha256": "be00bb30d1000561632022e406af2a6eeb2834e465bca002de40b3777b4a33ae"
+    },
+    {
+      "function": "0x001A4967",
+      "start": "0x1a499b",
+      "end": "0x1a49a3",
+      "sha256": "be00bb30d1000561632022e406af2a6eeb2834e465bca002de40b3777b4a33ae"
+    },
+    {
+      "function": "0x001A6F12",
+      "start": "0x1a6f48",
+      "end": "0x1a6f4c",
+      "sha256": "2ae00477cefff96b32c2aa3668252d1b1a8182c83cd57d7fd7336e8e02ecc9e1"
+    },
+    {
+      "function": "0x001BD536",
+      "start": "0x1bd558",
+      "end": "0x1bd55d",
+      "sha256": "385fe01677f6418879001757bcf3ae4e7cf7078f07daeabefa3eedddba4e412d"
+    }
+  ],
+  "reason": "No reviewed callback publisher for these two-instruction poll shapes; retain and count original branches."
+}
