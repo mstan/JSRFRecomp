@@ -235,6 +235,25 @@
           "stack_bytes": 0
         }
       ]
+    },
+    "cpu": {
+      "adapter": "x86-capability-absent-v1",
+      "evidence": {
+        "xbe_sha256": "f4441696fdd007c31a712815cdde967836fbc3ab97fcb2f58e1db56974644219",
+        "raw_cpuid_candidates": [
+          {
+            "address": "0x1b2d43",
+            "owners": [
+              {
+                "outside_function_inventory": true,
+                "surrounding_sha256": "6505aaa65e699ec99de9b68a54cebd65b1d018a2c087918618c5135c37502db3"
+              }
+            ]
+          }
+        ],
+        "query_instructions": 0,
+        "scope": "Discovered original functions; undiscovered code retains the counted interpreter and configured CPUID"
+      }
     }
   }
 }
