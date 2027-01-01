@@ -233,6 +233,27 @@
           "bytes": 472,
           "sha256": "3d4503acc38689e61bcfa4441158826e3ece3dbf9b168a2cf3025fb867d23faa",
           "stack_bytes": 0
+        },
+        {
+          "id": 13,
+          "address": 1057888,
+          "bytes": 251,
+          "sha256": "7e76d840a2e6808de447abf2cb8a9414d41e7dd7b5a0ce84e47993f9cba3f58d",
+          "stack_bytes": 4
+        },
+        {
+          "id": 14,
+          "address": 1073280,
+          "bytes": 670,
+          "sha256": "94a49ad64d7785092eb297f91fc5961f3ca63c3cb541caf6881f7366910c3a92",
+          "stack_bytes": 4
+        },
+        {
+          "id": 15,
+          "address": 1104944,
+          "bytes": 1013,
+          "sha256": "b0d8f48bcacf6394d2962cced7d1f3fc9d17fe0b11c9bebf5b7e23c70e13c62d",
+          "stack_bytes": 4
         }
       ]
     },

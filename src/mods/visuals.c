@@ -32,6 +32,27 @@ static int read_u32(unsigned address,unsigned *value)
 #include "cutscene_skip.inc"
 #include "boost.inc"
 #include "startup_skip.inc"
+/* The manager's current draw remains the camera for all its children.
+ * Track the original DrawListDefault calls for CDirectionArrow (102460),
+ * CStaminaGauge (106080) and CCanCounter (10DC30) across nested draws.
+ * These widgets can outlive ordinary gameplay during an area transition. */
+enum { HUD_ARROW=13, HUD_HEALTH=14, HUD_CANS=15 };
+static unsigned hud_draw;
+static int visual_function(struct PilotTitleModCall *call)
+{
+    if(call->id!=HUD_ARROW && call->id!=HUD_HEALTH && call->id!=HUD_CANS)return title_function(call);
+    if(!call->phase) {
+        call->scratch=hud_draw;
+        hud_draw=call->id;
+        if(hud_draw==HUD_ARROW) {
+            /* Mode 0 is the exit. Mode 1 points to a mission flag. */
+            unsigned actor=call->entry[1],vtable,mode;
+            if(!read_u32(actor,&vtable) || vtable!=JSRF_VA(0x1d1d90) ||
+               !read_u32(actor+0x58,&mode) || mode!=0)hud_draw=0;
+        }
+    } else hud_draw=(unsigned)call->scratch;
+    return 0;
+}
 static void write_float(unsigned address,float value)
 {if(!api->write_data(address,&value,4))fail("JSRF visual mod data is not writable");}
 static void update_scope(void)
@@ -113,12 +134,14 @@ static void camera_transform(unsigned state,unsigned address,unsigned caller)
     write_float(address,scale);write_float(JSRF_VA(0x264eb8),scale);prior_scale=scale;
     /* The camera uses the original0x222-angle miniature projection for both
      * centered interaction prompts and depth-biased HUD passes. The original
-     * stock pass at79C41 selects bias-24.9; only it shares the right HUD anchor.
+     * can at 10DE97 and exit arrow at 10249C both select bias -24.9.
+     * Keep the exit arrow centered with its caption through the transition.
      * Changing m8 adds a constant clip-X offset without stretching the model.
      * Original builders retain m8: restore it for every other producer. */
     unsigned owner=0;
     float offset=0;
-    if(scope && fabsf(matrix[11]-.0260835867f)<.000001f &&
+    if((scope || (hud_draw==HUD_CANS && scene_camera && !title_mission)) &&
+       hud_draw!=HUD_ARROW && fabsf(matrix[11]-.0260835867f)<.000001f &&
        fabsf(matrix[14]+matrix[10]+24.9f)<.001f &&
        read_u32(scene_manager+0x87ec,&owner) && owner==scene_camera)
         offset=(1-scale)*matrix[11];
@@ -227,15 +250,18 @@ static void draw(struct PilotTitleModDraw *draw)
             draw->x_scale=4.0f*frame_aspect[1]/(3.0f*frame_aspect[0]);draw->x_anchor=320;
             update_scope();
             unsigned owner=0;
-            if(scope && read_u32(scene_manager+0x87ec,&owner) && owner==scene_camera) {
+            /* The health batch and can digits share the 3D can's edge even
+             * when interpolation stops for an exit. Leave other draws alone. */
+            unsigned right_hud=(hud_draw==HUD_HEALTH || hud_draw==HUD_CANS) && scene_camera && !title_mission;
+            if((scope || right_hud) && read_u32(scene_manager+0x87ec,&owner) && owner==scene_camera) {
                 /* Camera-owned widgets are edge HUD; dialogue/radio actors
                  * retain one centered canvas for every glyph and its frame.
                  * Never infer an actor's anchor from a changing text bound. */
                 draw->x_anchor=0;
-                if((lo[1]>=35 && hi[1]<=110 && lo[0]>=390) ||
+                if(right_hud || (lo[1]>=35 && hi[1]<=110 && lo[0]>=390) ||
                    (lo[1]>=400 && hi[1]<=440 && lo[0]>=430))
                     draw->x_anchor=640;
-                if(lo[1]>=106 && hi[1]<=182)score_overlay=1;
+                if(!right_hud && lo[1]>=106 && hi[1]<=182)score_overlay=1;
             } else if(scope && score_overlay && owner) {
                 unsigned vtable=0,mode=0;
                 /* Original score digits are drawn by the camera, while its
@@ -344,6 +370,6 @@ const struct PilotTitleMod *pilot_title_mod_open(const struct PilotTitleModHost 
         trace=fopen(path_trace,"wb");if(!trace)fail("JSRF mod trace cannot be opened");
     }
     result=(struct PilotTitleMod){PILOT_TITLE_MOD_ABI,(wide||trace)?transform:NULL,
-        host->visual_mods?draw:NULL,host->visual_mods?present:NULL,title_function};
+        host->visual_mods?draw:NULL,host->visual_mods?present:NULL,wide?visual_function:title_function};
     return &result;
 }

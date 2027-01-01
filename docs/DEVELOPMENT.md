@@ -15,8 +15,8 @@ Provide your own game under ignored local paths. Original game files, console in
 The USA standalone input is independently described by `native-title-usa.toml`
 and `config/revisions/usa-standalone/`. Use `tools/game.py --revision usa-standalone`
 with separate private paths, generated output and host build directories.
-Prepare and recover with that revision's `native-function-recovery.json`, then
-configure/build normally. Its native executable is `JSRFRecompUSA`; both windows
+Run `prepare`, then configure and build normally. The definition selects the
+recovery metadata for the USA image. Its native executable is `JSRFRecompUSA`; both windows
 retain the clean game name. `tools/qa.py --revision usa-standalone` selects its
 own process-memory facts. Mod fixtures support both address layouts; select
 `JSRF_TEST_REVISION=usa-standalone` and the USA fixture DLL for the original-code
@@ -55,17 +55,12 @@ owner-facing runs are windowed with normal audio by default.
 
 CPU translation references phobos665/xboxrecomp and sp00nz/sp00nznet/xboxrecomp. Additional exact source/license attribution follows each borrowed implementation through the framework notices; this project does not grant rights to original game assets.
 
-The reviewed [native function recovery plan](../config/revisions/ntsc-u/native-function-recovery.json)
-contains image-bound extent facts, rather than original code. After the normal
-`prepare` step, apply it before `configure`/`build`:
-
-```powershell
-python tools/game.py recover --paths local/paths.json --recovery config/revisions/ntsc-u/native-function-recovery.json
-```
-
-This uses the shared transactional native compiler path. Generated original
-code and recovery history stay in the private build directory.
-
+Each revision declares an image-specific function recovery plan under
+`[generation]` in its title definition. Preparation validates the plan and
+compiles the additional entries from the original executable. Rerun
+`prepare` after changing the plan. Generated code stays in the private build
+directory. The `recover` command remains available for additional development
+work on individual entries.
 
 Return to the [player overview](../README.md).
 
@@ -146,10 +141,12 @@ C618 transparency, and display art is BC2. M uses a padded allocation. Imported
 raster art has fifteen inactive editor objects and normal paint defaults.
 The static slot thumbnail is read from the owner's verified original media.
 
-`src/mods/startup_skip.inc` only sets the original A/Start latch on the live
+The optional automatic startup skip advances the live logo actor to its
+final state. Its next update handles cleanup and returns to the title.
+Manual skipping in `src/mods/startup_skip.inc` sets the A/Start latch on the live
 logo actor and removes the warning's 420-frame minimum after an input pulse.
-Original fades, cleanup and subsequent startup flow still execute. Both
-revision registries have default-on launcher selections and an off switch.
+Original fades, cleanup and subsequent startup flow still execute. On both
+revisions, manual skipping starts enabled and automatic skipping starts disabled.
 
 Manage Graffiti is an always-available Mods action supplied by the title's image
 import capability, rather than a persisted runtime switch. It has no checkbox;
