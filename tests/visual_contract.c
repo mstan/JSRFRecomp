@@ -272,7 +272,44 @@ int main(int argc,char **argv)
     /* A camera-free fade frame and a resize need no new projection call. */
     u32(0x300000+0x98+0x4c*4,0);u32(0x300000+0x98+9*4,0);mod->present();CHECK(shape[0]*3==shape[1]*7);
     if(adaptive){client[0]=1920;client[1]=1080;mod->present();CHECK(shape[0]*9==shape[1]*16);}
-    /* Returning to the original Title mission ends that scene lifetime. */
-    u32(0x300000+0x98+9*4,0x310000);u32(0x310058,90);mod->present();CHECK(shape[0]==4 && shape[1]==3);
+    /* Title/attract uses the same projection builder without camera actor 4C. */
+    client[0]=1680;client[1]=720;
+    u32(0x300000+0x98+9*4,0x310000);u32(0x310058,90);u32(0x31005c,15);
+    u32(0x300000+0x98+0x4c*4,0);
+    original_projection();f32(JSRF_VA(0x22e6a4),.007670055f);
+    mod->transform(1,JSRF_VA(0x22e678),JSRF_VA(0x153fa9));
+    CHECK(fabsf(getf(JSRF_VA(0x22e678))-4.0f/7)<.000001f);
+    /* Attract prompt and badge are programmable XYZ quads. The logo-page
+     * bars use the same shader and stay off the wide frame. */
+    {
+        float prompt[4][4]={{5.76f,-7.6f,-10.734f,1},{26.24f,-7.6f,-10.734f,1},{5.76f,-4.4f,-10.734f,1},{26.24f,-4.4f,-10.734f,1}};
+        float badge[4][4]={{50.05f,-43.2f,0,1},{57.95f,-43.2f,0,1},{50.05f,-36.8f,0,1},{57.95f,-36.8f,0,1}};
+        float bar[4][4]={{-17.42f,-53.15f,5.798f,1},{-16.75f,-53.15f,5.798f,1},{-17.42f,5.85f,5.798f,1},{-16.75f,5.85f,5.798f,1}};
+        float mark[4][4]={{24.63f,-31.61f,-7.709f,1},{38.51f,-31.61f,-7.709f,1},{24.63f,-30.36f,-7.709f,1},{38.51f,-30.36f,-7.709f,1}};
+        struct PilotTitleModDraw title={0};
+        title.count=4;title.stride=16;title.position_type=0x32;title.default_target=1;title.shader=0x010d0001;
+        title.caller=JSRF_VA(0x155ff1);title.positions=(const unsigned char*)prompt;title.x_scale=1;
+        mod->draw(&title);CHECK(title.x_anchor==0 && fabsf(title.x_scale-4.0f/7)<.000001f);
+        title.positions=(const unsigned char*)badge;title.x_scale=1;title.x_anchor=0;
+        mod->draw(&title);CHECK(title.x_anchor==640 && fabsf(title.x_scale-4.0f/7)<.000001f);
+        title.caller=JSRF_VA(0x155f51);title.positions=(const unsigned char*)bar;title.x_scale=1;title.x_anchor=0;
+        mod->draw(&title);CHECK(title.x_scale==0.5f && title.x_anchor==100000.f);
+        title.positions=(const unsigned char*)mark;title.x_scale=1;title.x_anchor=0;
+        mod->draw(&title);CHECK(title.x_scale==1 && title.x_anchor==0);
+    }
+    mod->present();CHECK(shape[0]*3==shape[1]*7 && !frame_scope);
+    /* A title view that is not the 640-wide canvas returns to the original frame. */
+    u32(JSRF_VA(0x264e98),512);u32(JSRF_VA(0x264e9c),512);f32(JSRF_VA(0x22e68c),1);
+    mod->transform(1,JSRF_VA(0x22e678),JSRF_VA(0x153fa9));
+    mod->present();CHECK(shape[0]==4 && shape[1]==3);
+    /* Title 2D screens restore m0=1 and drop the camera. They stay 4:3. */
+    original_projection();f32(JSRF_VA(0x22e6a4),.007670055f);
+    u32(0x300000+0x98+9*4,0x310000);u32(0x310058,90);u32(0x31005c,15);
+    u32(0x300000+0x98+0x4c*4,0);
+    mod->transform(1,JSRF_VA(0x22e678),JSRF_VA(0x153fa9));
+    mod->present();CHECK(shape[0]*3==shape[1]*7);
+    f32(JSRF_VA(0x22e678),1);f32(JSRF_VA(0x264eb8),1);
+    u32(0x300000+0x98+9*4,0);
+    mod->present();CHECK(shape[0]==4 && shape[1]==3);
     return 0;
 }

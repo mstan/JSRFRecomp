@@ -17,10 +17,10 @@ static unsigned numerator=4,denominator=3,adaptive,wide,frame_mode;
 static unsigned frame_aspect[2]={4,3},projection_seen,scope_dirty=1,scene,scope;
 static unsigned score_overlay;
 static unsigned scene_manager,scene_camera;
-/* Keep the scene canvas through fade-only frames and camera teardown. A new
- * original Title mission ends this presentation lifetime; actors/pointers
- * themselves are still revalidated independently on every use. */
-static unsigned world_presentation;
+/* Keep the scene canvas through fade-only frames and camera teardown.
+ * Title/attract uses the same camera builder; actors/pointers themselves
+ * are still revalidated independently on every use. */
+static unsigned world_presentation,title_mission;
 static float prior_scale=1,prior_offset;
 static void fail(const char *reason)
 {fprintf(stderr,"[TITLE MOD STOP] %s\n",reason);fflush(stderr);exit(2);}
@@ -37,7 +37,7 @@ static void write_float(unsigned address,float value)
 static void update_scope(void)
 {
     if(!scope_dirty)return;
-    scope_dirty=0;scene=scope=scene_manager=scene_camera=0;
+    scope_dirty=0;scene=scope=scene_manager=scene_camera=title_mission=0;
     unsigned manager,mission,camera,vtable,state,id,flags[4];
     /* Original CActMan::getAct(9), not a heap scan or a cached actor lifetime.
      * Camera 0 is actor4C. Slot owners and CMission state are checked before
@@ -46,9 +46,15 @@ static void update_scope(void)
        !read_u32(manager+0x98+9*4,&mission) || !mission ||
        !read_u32(mission,&vtable) || vtable!=JSRF_VA(0x1caa70) ||
        !read_u32(mission+0x58,&id) || !read_u32(mission+0x5c,&state) || state>=119)return;
-    if(id==90){world_presentation=0;return;} /* Original Title/attract mission. */
+    /* Original Title/attract mission. The same 640-wide projection builder
+     * runs, but camera actor 4C is absent, so the gameplay camera check
+     * cannot be required. Gameplay HUD scope stays off without that camera. */
+    title_mission=id==90;
     if(!read_u32(manager+0x98+0x4c*4,&camera) || !camera ||
-       !read_u32(camera,&vtable) || vtable!=JSRF_VA(0x1cd4d8))return;
+       !read_u32(camera,&vtable) || vtable!=JSRF_VA(0x1cd4d8)) {
+        if(title_mission){scene=1;scene_manager=manager;}
+        return;
+    }
     scene=1;scene_manager=manager;scene_camera=camera;
     /* Covered pause, event, frozen camera, uncovered pause. Only ordinary
      * gameplay enables synthetic presentation; a scope cut clears history. */
@@ -84,6 +90,7 @@ static void camera_transform(unsigned state,unsigned address,unsigned caller)
         if(matrix[0]!=1){write_float(address,1);write_float(JSRF_VA(0x264eb8),1);}
         if(matrix[8]!=0){write_float(address+32,0);write_float(JSRF_VA(0x264eb8)+32,0);}
         prior_scale=1;prior_offset=0;
+        if(title_mission)world_presentation=0;
         return;
     }
     world_presentation=1;
@@ -133,6 +140,49 @@ static void camera_transform(unsigned state,unsigned address,unsigned caller)
     frame_aspect[0]=n;frame_aspect[1]=d;projection_seen=scene;
 }
 
+/* Title overlays are programmable XYZ quads. Local bounds identify the
+ * attract prompt, the attract badge, and the logo-page side bars. */
+static int title_local_bounds(const struct PilotTitleModDraw *draw,float lo[3],float hi[3])
+{
+    if(!draw->positions || draw->count!=4 || draw->stride<12)return 0;
+    lo[0]=lo[1]=lo[2]=1e20f;hi[0]=hi[1]=hi[2]=-1e20f;
+    for(unsigned i=0;i<4;++i) {
+        float xyz[3];memcpy(xyz,draw->positions+i*draw->stride,12);
+        for(unsigned j=0;j<3;++j) {
+            if(!isfinite(xyz[j]))return 0;
+            if(xyz[j]<lo[j])lo[j]=xyz[j];
+            if(xyz[j]>hi[j])hi[j]=xyz[j];
+        }
+    }
+    return 1;
+}
+static void title_place(struct PilotTitleModDraw *draw)
+{
+    float scale,lo[3],hi[3];
+    if(!wide || !projection_seen || !draw->default_target || !(draw->shader&1) ||
+       draw->position_type!=0x32 || draw->shader!=0x010d0001)return;
+    scale=4.0f*frame_aspect[1]/(3.0f*frame_aspect[0]);
+    if(!(scale>0 && scale<1) || !title_local_bounds(draw,lo,hi))return;
+    update_scope();
+    if(!title_mission)return;
+    /* These tall bars sit outside the original 4:3 logo-page view. The wide
+     * projection pulls them on screen. Park them past the viewport. */
+    if(draw->caller==JSRF_VA(0x155f51) && lo[1]<-53.f && hi[1]>5.8f &&
+       lo[2]>5.79f && hi[2]<5.81f) {
+        draw->x_scale=0.5f;draw->x_anchor=100000.f;
+        return;
+    }
+    if(draw->caller!=JSRF_VA(0x155ff1))return;
+    /* Attract "Please Press Start" stays on the left edge; the JSRF badge
+     * stays on the right edge. The centered logo-page mark is a different draw. */
+    if(lo[0]>5.5f && hi[0]<26.5f && lo[1]>-7.8f && hi[1]<-4.2f &&
+       lo[2]>-10.8f && hi[2]<-10.6f) {
+        draw->x_scale=scale;draw->x_anchor=0;
+    } else if(lo[0]>49.8f && hi[0]<58.2f && lo[1]>-43.4f && hi[1]<-36.6f &&
+              lo[2]>-.05f && hi[2]<.05f) {
+        draw->x_scale=scale;draw->x_anchor=640;
+    }
+}
 /* Bounded, explicitly enabled diagnostics for deriving the title camera/HUD
  * contract. No rendering or guest data changes, and no per-draw work by default.
  * Arm after loading gameplay so startup/menu draws cannot consume the budget. */
@@ -195,6 +245,7 @@ static void draw(struct PilotTitleModDraw *draw)
             }
         }
     }
+    title_place(draw);
     if(!trace_armed || draw_count>=512 || !draw->positions || draw->count>4096 || draw->stride<8)return;
     if(draw->position_type!=0x42 && draw->shader!=0x102)return;
     float lo[2]={1e20f,1e20f},hi[2]={-1e20f,-1e20f};
@@ -224,7 +275,16 @@ static void present(void)
     if(frame_mode)api->frame_scope(scope);
     if(wide) {
         unsigned n=4,d=3;
-        if(world_presentation)aspect(&n,&d);
+        if(world_presentation) {
+            float live_m0=prior_scale;
+            /* Title 2D screens and Now Loading restore the original horizontal
+             * scale and have no gameplay camera. Fade frames keep the last
+             * widescreen scale, so they stay on the wide canvas. */
+            if(!scene_camera && api->read(JSRF_VA(0x22e678),&live_m0,4) &&
+               isfinite(live_m0) && fabsf(live_m0-1.f)<.00001f)
+                world_presentation=0;
+            if(world_presentation)aspect(&n,&d);
+        }
         if(!api->frame_shape(n,d))fail("unsupported JSRF frame shape");
     }
     projection_seen=0;scope_dirty=1;score_overlay=0;
