@@ -34,7 +34,9 @@ Saved choices are kept when updating. Higher resolution and supersampling cost
 GPU time; reduce them if performance is poor on your hardware.
 
 Fit to screen follows the window's aspect, or choose a fixed aspect through
-32:9. Gameplay expands with title-specific HUD placement. Internal height
+32:9. The title demo and gameplay expand with title-specific HUD placement.
+On the wide title, Press Start and the JSRF badge sit on the side edges, and
+the logo page keeps its centered mark without the side bars. Internal height
 overrides run up to 2160p; supersampling choices run from 1x through 8x.
 
 **Early Test Runs** is enabled by default. Collect the area's required graffiti
