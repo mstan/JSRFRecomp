@@ -22,9 +22,14 @@ default save profiles are separate for each revision. Other revisions are not
 supported. Original game files are not included.
 
 Select your device in **Player 1**, choose **Mods**, then press **Play**.
-Pressing Play with a controller selects that controller. Individual button
-remapping is not exposed in this beta. **Alt+Enter** toggles borderless
+Pressing Play with a controller selects that controller. Open **Configure** to rebind buttons, triggers and stick directions for
+the selected controller or keyboard. Select an action and press the new
+control. Backspace clears a binding and Escape cancels capture. **Alt+Enter** toggles borderless
 fullscreen, and window placement is remembered.
+
+Audio starts in **stereo**. For a compatible surround system, turn on
+**Mods → Speaker output → 5.1 surround sound (PCM)**. Stereo devices
+keep stereo output. This option sends discrete channels without Dolby encoding.
 
 ## Graphics and gameplay options
 
@@ -32,6 +37,12 @@ Fresh settings enable adaptive **Fit to screen** widescreen, Original internal
 resolution, 3x supersampling, FXAA and 8x filtering, with sharp original frames.
 Saved choices are kept when updating. Higher resolution and supersampling cost
 GPU time; reduce them if performance is poor on your hardware.
+
+For a sharper picture, open **Mods**, find **Xbox Visual Quality** and set
+**Internal resolution** to **1080p** or **1440p**. Start with **Supersampling**
+at **1x** because it multiplies both dimensions of the selected resolution.
+If fine text still looks soft, try **Original** under **Antialiasing**.
+These choices change rendering detail and keep the original texture artwork.
 
 Fit to screen follows the window's aspect, or choose a fixed aspect through
 32:9. The title demo and gameplay expand with title-specific HUD placement.
@@ -49,7 +60,9 @@ delete artwork in the launcher; talk to Roboy and choose **Graffiti → Pick or 
 to select a design in-game. RPTK and RAID Discord emblem examples are included
 in `extras/graffiti` with suggested settings.
 
-Startup-logo skipping with A/Start is enabled by default. Optional story-scene
+To skip all opening logos and the graffiti warning automatically, turn on
+**Mods → Startup screens → Go straight to title**. It starts off. You can
+still skip manually with A or Start by default. Optional story-scene
 skipping is off by default: release Start after a scripted story scene begins,
 then hold it for one second. Normal gameplay pause and dialogue controls remain.
 

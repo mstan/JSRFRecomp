@@ -62,7 +62,7 @@ inputs = ["src/mods/revision.h", "src/mods/visuals.c", "config/revisions/usa-sta
 widescreen_manifest = "mods/preloaded/packages/jsrf.enhancement.widescreen/1.0.0/manifest.toml"
 widescreen_package = "jsrf.enhancement.widescreen"
 widescreen_plugin = "jsrf.widescreen"
-switches = [{ manifest = "mods/preloaded/packages/jsrf.enhancement.startup/1.0.0/manifest.toml", package = "jsrf.enhancement.startup", feature = "skippable-intros", key = "SKIP_STARTUP" }, { manifest = "mods/preloaded/packages/jsrf.enhancement.cutscenes/1.0.0/manifest.toml", package = "jsrf.enhancement.cutscenes", feature = "hold-start", key = "HOLD_SKIP_CUTSCENES" }, { manifest = "mods/preloaded/packages/jsrf.enhancement.test-runs/1.0.0/manifest.toml", package = "jsrf.enhancement.test-runs", feature = "early-unlock", key = "EARLY_TEST_RUNS" }, { manifest = "mods/preloaded/packages/jsrf.enhancement.seamless/1.0.0/manifest.toml", package = "jsrf.enhancement.seamless", feature = "seamless-loading", key = "SEAMLESS_LOADING" }]
+switches = [{ manifest = "mods/preloaded/packages/jsrf.enhancement.startup/1.0.0/manifest.toml", package = "jsrf.enhancement.startup", feature = "skippable-intros", key = "SKIP_STARTUP" }, { manifest = "mods/preloaded/packages/jsrf.enhancement.startup/1.0.0/manifest.toml", package = "jsrf.enhancement.startup", feature = "straight-to-title", key = "STRAIGHT_TO_TITLE" }, { manifest = "mods/preloaded/packages/jsrf.enhancement.cutscenes/1.0.0/manifest.toml", package = "jsrf.enhancement.cutscenes", feature = "hold-start", key = "HOLD_SKIP_CUTSCENES" }, { manifest = "mods/preloaded/packages/jsrf.enhancement.test-runs/1.0.0/manifest.toml", package = "jsrf.enhancement.test-runs", feature = "early-unlock", key = "EARLY_TEST_RUNS" }, { manifest = "mods/preloaded/packages/jsrf.enhancement.seamless/1.0.0/manifest.toml", package = "jsrf.enhancement.seamless", feature = "seamless-loading", key = "SEAMLESS_LOADING" }]
 
 [content]
 image = "default.xbe"
@@ -71,6 +71,7 @@ drive = "D:"
 drive_owner = "HOST"
 
 [generation]
+function_extents = "config/revisions/usa-standalone/native-function-recovery.json"
 profile = "config/revisions/usa-standalone/profile.json"
 bindings = ["cache", "input", "d3d", "audio", "title"]
 unit_max_functions = 64

@@ -1,9 +1,9 @@
 format_version = 1
 id = "jsrf.enhancement.startup"
-name = "Skippable startup screens"
+name = "Startup screens"
 category = "Presentation"
 version = "1.0.0"
-description = "Press A or Start to dismiss startup logos and the graffiti warning immediately, retaining the original fades."
+description = "Skip the opening logos and graffiti warning automatically, or dismiss them with A or Start. Story scenes are unchanged."
 
 [[target]]
 game_id = "5345000A"
@@ -16,4 +16,9 @@ xbe_sha256 = "fd19055756719893c466302809b433b785ecf5732df0441286f3f605f0f3ef9c"
 [[feature]]
 id = "skippable-intros"
 name = "Skip logos and warning with A / Start"
+default_enabled = false
+
+[[feature]]
+id = "straight-to-title"
+name = "Go straight to title"
 default_enabled = false
