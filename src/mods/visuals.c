@@ -159,8 +159,12 @@ static int title_local_bounds(const struct PilotTitleModDraw *draw,float lo[3],f
 static void title_place(struct PilotTitleModDraw *draw)
 {
     float scale,lo[3],hi[3];
+    /* A programmable shader handle is allocated at runtime. Identify the
+     * title overlays by their original producers and local quad geometry
+     * across allocator layouts, revisions and graphics backends. */
     if(!wide || !projection_seen || !draw->default_target || !(draw->shader&1) ||
-       draw->position_type!=0x32 || draw->shader!=0x010d0001)return;
+       draw->position_type!=0x32 ||
+       (draw->caller!=JSRF_VA(0x155f51) && draw->caller!=JSRF_VA(0x155ff1)))return;
     scale=4.0f*frame_aspect[1]/(3.0f*frame_aspect[0]);
     if(!(scale>0 && scale<1) || !title_local_bounds(draw,lo,hi))return;
     update_scope();
