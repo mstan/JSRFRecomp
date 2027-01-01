@@ -216,17 +216,30 @@ static void menu_place(struct PilotTitleModDraw *draw)
         draw->x_scale=loading_scale;draw->x_anchor=320;
         return;
     }
-    if(!projection_seen || draw->caller!=JSRF_VA(0x155f51))return;
+    if(!projection_seen || prior_scale>=1 || draw->caller!=JSRF_VA(0x155f51))return;
     if((roboy_view && draw->shader==0x12) || (files_view && draw->shader==0x1116)) {
         /* The scrolling orange stripes cross the old frame boundary.
          * Only the panel, backing sheet, file rails and long sweep
          * span both sides in model space, independent of animation. */
-        if(draw->count==4) {
+        if(draw->count==8) {
+            /* The unit box at the artwork origin peeks out at the old
+             * upper left. Keep the entire box beyond the new edge. */
+            draw->travel_x=1.05f/prior_scale;draw->pivot_x=.5f;
+            return;
+        } else if(draw->count==4) {
             float lo[3],hi[3];
-            if(!title_local_bounds(draw,lo,hi) || lo[0]>.1f || hi[0]<63.9f)return;
+            if(!title_local_bounds(draw,lo,hi))return;
+            /* The nine moving strips share the top of the sheet. Expand
+             * only the trajectory, including the game's animated transform. */
+            if(fabsf(hi[1])<.1f && fabsf(lo[1]+(files_view?7.45f:11.45f))<.1f &&
+               hi[0]-lo[0]<6.f) {
+                draw->travel_x=1.f/prior_scale;draw->pivot_x=(lo[0]+hi[0])*.5f;
+                return;
+            }
+            if(lo[0]>.1f || hi[0]<63.9f)return;
         } else if(draw->count!=18 && !(files_view && draw->count==20))return;
     } else if(!character_view || draw->shader!=0x112)return;
-    if(prior_scale<1)draw->extend_x=prior_scale*.99f;
+    draw->extend_x=prior_scale*.99f;
 }
 static void title_place(struct PilotTitleModDraw *draw)
 {
