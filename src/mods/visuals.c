@@ -15,7 +15,8 @@ static const char *trace_trigger;
 static unsigned trace_armed,trace_generation,transform_count,draw_count;
 static unsigned numerator=4,denominator=3,adaptive,wide,frame_mode;
 static unsigned frame_aspect[2]={4,3},projection_seen,scope_dirty=1,scene,scope;
-static unsigned score_overlay;
+static unsigned score_overlay,character_view,roboy_view,files_view,loading_view;
+static float loading_scale;
 static unsigned scene_manager,scene_camera;
 /* Keep the scene canvas through fade-only frames and camera teardown.
  * Title/attract uses the same camera builder; actors/pointers themselves
@@ -103,6 +104,29 @@ static void camera_transform(unsigned state,unsigned address,unsigned caller)
     if(!isfinite(matrix[0]) || (fabsf(matrix[0]-1)>.00001f && fabsf(matrix[0]-prior_scale)>.00001f) ||
        !isfinite(matrix[8]) || (fabsf(matrix[8])>.000001f && fabsf(matrix[8]-prior_offset)>.000001f))
         fail("unexpected retained JSRF projection elements");
+    /* Actor 12AE composites square portrait textures into the skater
+     * page. The confirmation shot then renders a real street scene
+     * before the gameplay camera exists. Keep the original offscreen
+     * viewport and widen the onscreen camera and its overlay passes. */
+    roboy_view=0;
+    if(!scene || title_mission || fabsf(matrix[11]-.0260835867f)<.000001f) {
+        unsigned manager,actor,vtable;
+        if(read_u32(JSRF_VA(0x22fca0),&manager) && manager &&
+           read_u32(manager+0x87ec,&actor) && actor && read_u32(actor,&vtable)) {
+            if(vtable==JSRF_VA(0x1cabd8) || vtable==JSRF_VA(0x1cac20))character_view=1;
+            roboy_view=vtable==JSRF_VA(0x1ccc98);
+            if(vtable==JSRF_VA(0x1cb0b8))files_view=1;
+            /* Now Loading can run with the title mission already live.
+             * Its own canvas must stay at unit projection because we
+             * place its lettering independently from its full-width bars. */
+            if(!loading_view && vtable==JSRF_VA(0x1cb068)) {
+                unsigned n,d;aspect(&n,&d);
+                loading_view=1;loading_scale=4.f*d/(3.f*n);
+            }
+        }
+        if(character_view || files_view)scene=1;
+        if(loading_view)scene=0;
+    }
     /* The same original builder also renders square offscreen views during
      * Load Game (512x512, m5=1). They are not the gameplay viewport. The
      * builder retains m0/m8, so remove only our previous changes before
@@ -178,6 +202,56 @@ static int title_local_bounds(const struct PilotTitleModDraw *draw,float lo[3],f
         }
     }
     return 1;
+}
+/* These menu meshes mix a solid perimeter with the holes for the
+ * skater views and Roboy's buttons. Only move the perimeter. */
+static void menu_place(struct PilotTitleModDraw *draw)
+{
+    if(!draw->default_target || draw->position_type!=0x32)return;
+    if(loading_view && draw->caller==JSRF_VA(0x155ff1) && (draw->shader&1)) {
+        /* Now Loading has a full-width background and horizontal bands.
+         * The lettering and short animated ticks retain their proportions. */
+        float lo[3],hi[3];
+        if(title_local_bounds(draw,lo,hi) && lo[0]<.1f && hi[0]>63.9f)return;
+        draw->x_scale=loading_scale;draw->x_anchor=320;
+        return;
+    }
+    if(!projection_seen || prior_scale>=1 || draw->caller!=JSRF_VA(0x155f51))return;
+    if((roboy_view && draw->shader==0x12) || (files_view && draw->shader==0x1116)) {
+        /* The scrolling orange stripes cross the old frame boundary.
+         * Only the panel, backing sheet, file rails and long sweep
+         * span both sides in model space, independent of animation. */
+        if(draw->count==8) {
+            /* The unit box at the artwork origin peeks out at the old
+             * upper left. Keep the entire box beyond the new edge. */
+            draw->travel_x=1.05f/prior_scale;draw->pivot_x=.5f;
+            return;
+        } else if(draw->count==4) {
+            float lo[3],hi[3];
+            if(!title_local_bounds(draw,lo,hi))return;
+            /* The nine moving strips share the top of the sheet. Expand
+             * only the trajectory, including the game's animated transform. */
+            if(fabsf(hi[1])<.1f && fabsf(lo[1]+(files_view?7.45f:11.45f))<.1f &&
+               hi[0]-lo[0]<6.f) {
+                draw->travel_x=1.f/prior_scale;draw->pivot_x=(lo[0]+hi[0])*.5f;
+                return;
+            }
+            if(lo[0]>.1f || hi[0]<63.9f)return;
+        } else if(draw->count!=18 && !(files_view && draw->count==20))return;
+    } else {
+        /* The skater page and the street behind it share FVF 112.
+         * Moving street vertices past the old edge tears the fence
+         * as the camera pans. Only actor 1163 owns the three full
+         * 64 by 48 sheets around the portraits. Check its live draw,
+         * since the camera belongs to a different actor. */
+        if(!character_view || draw->shader!=0x112 ||
+           (draw->count!=167 && draw->count!=137 && draw->count!=12))return;
+        unsigned manager,actor,vtable;
+        if(!read_u32(JSRF_VA(0x22fca0),&manager) || !manager ||
+           !read_u32(manager+0x87ec,&actor) || !actor ||
+           !read_u32(actor,&vtable) || vtable!=JSRF_VA(0x1d1bf0))return;
+    }
+    draw->extend_x=prior_scale*.99f;
 }
 static void title_place(struct PilotTitleModDraw *draw)
 {
@@ -275,6 +349,7 @@ static void draw(struct PilotTitleModDraw *draw)
             }
         }
     }
+    if(character_view || roboy_view || files_view || loading_view)menu_place(draw);
     title_place(draw);
     if(!trace_armed || draw_count>=512 || !draw->positions || draw->count>4096 || draw->stride<8)return;
     if(draw->position_type!=0x42 && draw->shader!=0x102)return;
@@ -315,9 +390,11 @@ static void present(void)
                 world_presentation=0;
             if(world_presentation)aspect(&n,&d);
         }
+        if(loading_view)aspect(&n,&d);
         if(!api->frame_shape(n,d))fail("unsupported JSRF frame shape");
     }
     projection_seen=0;scope_dirty=1;score_overlay=0;
+    character_view=roboy_view=files_view=loading_view=0;
     if(trace) {
         FILE *trigger=fopen(trace_trigger,"rb");
         if(trigger) {
