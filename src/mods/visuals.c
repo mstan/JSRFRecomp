@@ -238,7 +238,19 @@ static void menu_place(struct PilotTitleModDraw *draw)
             }
             if(lo[0]>.1f || hi[0]<63.9f)return;
         } else if(draw->count!=18 && !(files_view && draw->count==20))return;
-    } else if(!character_view || draw->shader!=0x112)return;
+    } else {
+        /* The skater page and the street behind it share FVF 112.
+         * Moving street vertices past the old edge tears the fence
+         * as the camera pans. Only actor 1163 owns the three full
+         * 64 by 48 sheets around the portraits. Check its live draw,
+         * since the camera belongs to a different actor. */
+        if(!character_view || draw->shader!=0x112 ||
+           (draw->count!=167 && draw->count!=137 && draw->count!=12))return;
+        unsigned manager,actor,vtable;
+        if(!read_u32(JSRF_VA(0x22fca0),&manager) || !manager ||
+           !read_u32(manager+0x87ec,&actor) || !actor ||
+           !read_u32(actor,&vtable) || vtable!=JSRF_VA(0x1d1bf0))return;
+    }
     draw->extend_x=prior_scale*.99f;
 }
 static void title_place(struct PilotTitleModDraw *draw)
